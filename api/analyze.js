@@ -1,4 +1,3 @@
-
 const SYSTEM_PROMPT = `You are an expert career coach and ATS specialist.
 
 Analyze the resume against the job description.
@@ -44,24 +43,28 @@ export default async function handler(req, res) {
       });
     }
 
-    const response = await fetch("/api/analyze", {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-        resume: resumeText,
-        jobDesc: jobDesc
-    })
-});
+    const userPrompt = `Resume:\n${resume}\n\nJob Description:\n${jobDesc}`;
 
-const result = await response.json();
-
-if (!response.ok) {
-    throw new Error(result.error || "Analysis failed");
-}
-
-displayResults(result);
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [{ text: SYSTEM_PROMPT + "\n\n" + userPrompt }]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 2048
+          }
+        })
+      }
+    );
 
     const data = await response.json();
 
